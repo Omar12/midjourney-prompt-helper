@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Midjourney Prompt Helper settings</title>
+  <style>
+    body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 16px; max-width: 520px; color: #222; }
+    @media (prefers-color-scheme: dark) { body { background: #1c1b22; color: #eee; } input { background: #2b2a33; color: #eee; } }
+    h1 { font-size: 16px; margin: 0 0 12px; }
+    label { display: block; font-weight: 600; margin: 14px 0 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #8884; border-radius: 6px; font: inherit; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    button { padding: 6px 12px; border-radius: 6px; border: 1px solid #8886; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    button.primary { background: #6d5dfc; border-color: #6d5dfc; color: #fff; }
+    .hint { font-size: 12px; opacity: .75; margin: 4px 0 0; }
+    #status { margin-top: 10px; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <h1>Midjourney Prompt Helper</h1>
+  <label for="key">OpenRouter API key</label>
+  <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-..." />
+  <p class="hint">Stored only in this browser's extension storage. It is sent only to openrouter.ai, never to midjourney.com or anywhere else.
+    Get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.</p>
+  <label for="model">Model</label>
+  <input id="model" type="text" spellcheck="false" />
+  <p class="hint">Any OpenRouter model id. Leave blank for the default.</p>
+  <div class="row">
+    <button id="save" class="primary" type="button">Save</button>
+    <button id="show" type="button">Show key</button>
+    <button id="clear" type="button">Clear key</button>
+  </div>
+  <div id="status" role="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Midjourney Prompt Helper",
+  "version": "0.1.0",
+  "description": "Adds an Enhance prompt button to midjourney.com. Uses your own OpenRouter key; nothing goes anywhere else.",
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mj-prompt-helper@omar12.github.io",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://openrouter.ai/*"],
+  "background": { "scripts": ["background.js"] },
+  "content_scripts": [
+    {
+      "matches": ["https://www.midjourney.com/*", "https://midjourney.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": false },
+  "action": { "default_title": "Midjourney Prompt Helper settings", "default_icon": { "48": "icons/icon-48.png" } },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://openrouter.ai"
+  }
+}

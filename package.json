@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "ext:build": "node extension/build.mjs",
+    "ext:zip": "node extension/build.mjs --zip",
+    "ext:typecheck": "tsc -p extension/tsconfig.json"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
