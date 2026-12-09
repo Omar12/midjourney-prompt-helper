@@ -13,6 +13,7 @@ Describe what you want in plain language. An LLM populates categorized palettes 
 - **Midjourney flags** — `--ar` / `--v` / `--niji` / `--stylize` / `--chaos` / `--no` / `--seed` via version-gated, data-driven controls rendered into valid syntax. Never memorize the syntax.
 - **Local library** — save / list / reload full builder state / delete, plus JSON export/import backup.
 - **Web + desktop** — one codebase ships an SPA and a native macOS `.app`/`.dmg` (Tauri wraps the same `dist/`).
+- **Firefox extension** — an "Enhance prompt" button right under the prompt box on midjourney.com. See [`extension/README.md`](extension/README.md).
 
 ## Privacy & security
 

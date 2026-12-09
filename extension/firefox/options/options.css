@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; padding: 16px 20px 20px; min-width: 360px; }
+main { max-width: 460px; }
+h1 { font-size: 16px; margin: 0 0 14px; }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+input { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row input { flex: 1; }
+.actions { margin-top: 14px; }
+button { font: inherit; padding: 6px 12px; cursor: pointer; }
+.secondary { background: none; }
+.hint, .privacy { color: GrayText; font-size: 12px; margin: 4px 0 0; }
+.privacy { margin-top: 18px; }
+.warn { color: #c2410c; margin: 0 0 8px; }
+#perm { padding: 10px; border: 1px solid #c2410c; border-radius: 6px; margin-bottom: 12px; }
+#msg { font-size: 12px; }

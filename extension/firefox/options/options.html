@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Midjourney Prompt Helper settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Enhance prompt settings</h1>
+
+    <section id="perm" hidden>
+      <p class="warn">Firefox hasn't granted access to midjourney.com and openrouter.ai yet, so the button can't appear.</p>
+      <button id="grant" type="button">Grant access</button>
+    </section>
+
+    <form id="form">
+      <label for="key">OpenRouter API key</label>
+      <div class="row">
+        <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+        <button id="toggle" type="button" aria-pressed="false">Show</button>
+      </div>
+
+      <label for="model">Model</label>
+      <input id="model" type="text" autocomplete="off" spellcheck="false">
+      <p class="hint">Any OpenRouter model id. Leave blank for the default.</p>
+
+      <div class="row actions">
+        <button type="submit">Save</button>
+        <button id="clear" type="button" class="secondary">Clear key</button>
+        <span id="msg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <p class="privacy">Your key is stored only in this Firefox profile. When you press
+      <strong>Enhance prompt</strong>, the text in the prompt box goes straight from Firefox to
+      openrouter.ai. Nothing is sent anywhere else, and there is no telemetry.</p>
+  </main>
+  <script src="../lib/prompt.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
