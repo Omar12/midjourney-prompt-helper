@@ -15,7 +15,7 @@ export const FlagValueSchema = z.object({
 
 export const PromptDraftSchema = z.object({
   id: z.string().uuid(),
-  intent: z.string().max(2000), // opaque block, not split
+  intent: z.string().max(8000), // opaque block, not split; V9 follows ~4x longer prompts than V8.2
   chips: z.array(ChipSchema), // insertion-ordered discrete descriptors
   flags: z.array(FlagValueSchema), // empty in Phase 1; Phase 2 populates
   schemaVersion: z.literal(2), // bump on breaking changes; enables migration

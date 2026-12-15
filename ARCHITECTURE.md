@@ -36,7 +36,7 @@ The core. Everything here is unit-testable without a DOM.
 - **`prompt/model.ts`** — Zod schemas: `Chip`, `FlagValue`, `PromptDraft` (`schemaVersion: 2`). Types are inferred, never hand-written.
 - **`prompt/sanitize.ts`** — the **single chokepoint** for untrusted text. Collapses newlines, `::` → `:`, `--` → `-`, strips edge commas. Every string entering the serializer — user-typed *and* LLM-supplied — passes through it, so palette output cannot inject Midjourney syntax.
 - **`prompt/serialize.ts`** — pure `PromptDraft → string`. Deterministic: no `Date.now()`, no randomness. Format: `intent, chip1, chip2 … --v 7 --ar 16:9`. Intent is one opaque block (never split on the user's commas); disabled chips are excluded.
-- **`flags/`** — declarative Midjourney flag system. `definitions.ts` (flag id, param name, control spec), `versions.ts` (v8.1/v7/v6.1/niji7/niji6 + which flags each supports), `helpers.ts` (serialization + aspect-ratio validation). Adding a flag = one entry in `definitions.ts`; the UI renders from the `ControlSpec` discriminated union.
+- **`flags/`** — declarative Midjourney flag system. `definitions.ts` (flag id, param name, control spec), `versions.ts` (v9/v8.2/v7/v6.1/niji7/niji6; supported flags are derived from each flag's `availableOn`), `helpers.ts` (serialization + aspect-ratio validation), `compat.ts` (`resolveFlags` leaves out flags the selected version can't use and returns a warning for each; `getPromptHints` adds the V9 usage tips shown under the preview). Array order in `definitions.ts` is prompt order; the version parameter is emitted last, followed by any `afterVersion` flag (`--sd`/`--hd`). Adding a flag = one entry in `definitions.ts`; the UI renders from the `ControlSpec` discriminated union.
 - **`ai/`** — `adapter.ts` defines the `PaletteAdapter` interface and a typed `PaletteError` union (`auth | network | malformed`). `openrouter.ts` is the one implementation: `generateObject` from the AI SDK, validated by `schema.ts` (six palette categories), errors mapped to user-facing messages. **Never throws** — always returns `{ ok, … }`.
 - **`library/`** — `snapshot.ts` (`sessionToEntry` / `entryToSession`, both pure), `import.ts` (Zod-validated JSON import with per-entry skip, fresh UUIDs on import; blob-download export).
 
@@ -113,5 +113,5 @@ npx vitest
 
 - **New LLM provider** — implement `PaletteAdapter`, add the `connect-src` host to both CSPs. Nothing else changes.
 - **New Midjourney flag** — add to `FLAG_DEFINITIONS`; add a control component only if the `ControlSpec` type is new.
-- **New Midjourney version** — add to `VERSION_DEFINITIONS` with its `supportedFlagIds`.
+- **New Midjourney version** — add to `VERSION_DEFINITIONS`, add its id to `ALL_VERSION_IDS` and to the `availableOn` of each flag it supports. Retired ids go in `LEGACY_VERSION_MAP` so saved prompts restore to the successor.
 - **Schema change to saved entries** — bump `schemaVersion`, add a Dexie `version(n).upgrade()`, handle the old shape in `import.ts`.

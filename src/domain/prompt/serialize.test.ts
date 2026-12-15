@@ -84,7 +84,7 @@ describe('serialize', () => {
     {
       desc: 'intent plus version plus stylize flag (version first)',
       draft: mkDraft('a cat', ['cinematic'], [], [{ flagId: 'stylize', value: 250 }], 'v7'),
-      expected: 'a cat, cinematic --v 7 --stylize 250',
+      expected: 'a cat, cinematic --stylize 250 --v 7',
     },
     {
       desc: 'D-04: empty flags array appends nothing to output',
@@ -137,13 +137,25 @@ describe('serialize', () => {
   })
 
   // Phase 2: standalone ordering and version-specific tests
-  test('version parameter emitted before ar flag in output', () => {
+  test('version parameter (model flag) emitted last, after ar', () => {
     const result = serialize(mkDraft('a cat', [], [], [{ flagId: 'ar', value: '16:9' }], 'v7'))
-    const vPos = result.indexOf('--v 7')
-    const arPos = result.indexOf('--ar')
-    expect(vPos).toBeGreaterThanOrEqual(0)
-    expect(arPos).toBeGreaterThanOrEqual(0)
-    expect(vPos).toBeLessThan(arPos)
+    expect(result).toBe('a cat --ar 16:9 --v 7')
+  })
+
+  test('sd/hd follows the version parameter as part of the model flag', () => {
+    const result = serialize(
+      mkDraft('a cat', [], [], [
+        { flagId: 'ar', value: '16:9' },
+        { flagId: 'thinking', value: true },
+        { flagId: 'quality', value: 'hd' },
+      ], 'v9'),
+    )
+    expect(result).toBe('a cat --ar 16:9 --thinking --v 9 --hd')
+  })
+
+  test('raw is spelled --style raw on V7', () => {
+    const result = serialize(mkDraft('a cat', [], [], [{ flagId: 'raw', value: true }], 'v7'))
+    expect(result).toBe('a cat --style raw --v 7')
   })
 
   test('niji7 version emits --niji 7 parameter', () => {

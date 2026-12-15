@@ -10,7 +10,7 @@ Describe what you want in plain language. An LLM populates categorized palettes 
 
 - **Live prompt builder** — canonical model + deterministic serializer + live preview. The assembling prompt is the hero; watch it grow as you click.
 - **AI palettes** — enter intent, trigger suggestion, get six categorized palettes (style/medium, lighting, camera & lens, composition, color, mood) behind a provider adapter with schema validation.
-- **Midjourney flags** — `--ar` / `--v` / `--niji` / `--stylize` / `--chaos` / `--no` / `--seed` via version-gated, data-driven controls rendered into valid syntax. Never memorize the syntax.
+- **Midjourney flags** — V9 (default), V8.2, V7, V6.1, Niji 7 and Niji 6, with `--ar` / `--stylize` / `--chaos` / `--raw` / `--tile` (x/y on V9) / `--weird` / `--no` / `--sref` / `--sw` / `--oref` / `--ow` / `--p` / `--seed` / `--thinking` / `--sd` / `--hd` via version-gated, data-driven controls rendered into valid syntax. A flag the selected version can't use is left out of the prompt, with a warning saying why. Never memorize the syntax.
 - **Local library** — save / list / reload full builder state / delete, plus JSON export/import backup.
 - **Web + desktop** — one codebase ships an SPA and a native macOS `.app`/`.dmg` (Tauri wraps the same `dist/`).
 
@@ -61,4 +61,4 @@ Requires the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) (R
 
 **v1.0 shipped** (2026-07-02) — all 31 v1 requirements validated across 5 phases. See `.planning/` for project state, roadmap, and retrospective; `PRODUCT.md` for the product brief and design principles.
 
-Candidate v2 themes: reference manager (`--sref`/`--cref`/`--oref`), multi-prompt `::` weight editor, per-palette "suggest more", version-aware flag validation, importing an existing prompt string back into builder state, more LLM provider adapters (Anthropic/OpenAI/Gemini/local).
+Candidate v2 themes: reference manager (image upload for `--sref`/`--oref`), multi-prompt `::` weight editor, per-palette "suggest more", importing an existing prompt string back into builder state, more LLM provider adapters (Anthropic/OpenAI/Gemini/local).

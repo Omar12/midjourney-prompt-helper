@@ -138,3 +138,29 @@ describe('entryToSession', () => {
     expect(restored.setFlags.chaos).toBe(true)
   })
 })
+
+describe('entryToSession version migration', () => {
+  test('a saved v8.1 prompt restores as v8.2', () => {
+    const entry = sessionToEntry({ ...baseSession, selectedVersionId: 'v8.1' }, 'old')
+    expect(entryToSession(entry).selectedVersionId).toBe('v8.2')
+  })
+
+  test('current and null versions pass through unchanged', () => {
+    expect(entryToSession(sessionToEntry(baseSession, 'x')).selectedVersionId).toBe('v7')
+    expect(
+      entryToSession(sessionToEntry({ ...baseSession, selectedVersionId: null }, 'x')).selectedVersionId,
+    ).toBeNull()
+  })
+
+  test('V9 toggle and choice flags round-trip', () => {
+    const session = {
+      ...baseSession,
+      selectedVersionId: 'v9',
+      flagValues: { thinking: true, tile: 'x', quality: 'hd' },
+      setFlags: { thinking: true, tile: true, quality: true },
+    }
+    const restored = entryToSession(LibraryEntrySchema.parse(sessionToEntry(session, 'v9')))
+    expect(restored.flagValues).toEqual(session.flagValues)
+    expect(restored.setFlags).toEqual(session.setFlags)
+  })
+})
