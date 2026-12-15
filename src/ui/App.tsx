@@ -1,7 +1,7 @@
 import { useBuildSession } from '@/state/buildSession'
 import { usePaletteSession } from '@/state/paletteSession'
 import { serialize } from '@/domain/prompt/serialize'
-import { FLAG_DEFINITIONS, VERSION_DEFINITIONS } from '@/domain/flags'
+import { resolveFlags, getPromptHints } from '@/domain/flags'
 import { IntentInput } from './ControlsPane/IntentInput'
 import { ChipInput } from './ControlsPane/ChipInput'
 import { ChipArea } from './ControlsPane/ChipArea'
@@ -10,6 +10,7 @@ import { PaletteAccordion } from './ControlsPane/PaletteAccordion/PaletteAccordi
 import { SettingsModal } from './ControlsPane/SettingsModal/SettingsModal'
 import { ThemeToggle } from './ControlsPane/ThemeToggle'
 import { LivePreview } from './PreviewPane/LivePreview'
+import { PromptHints } from './PreviewPane/PromptHints'
 import { CopyButton } from './PreviewPane/CopyButton'
 import { ClearButton } from './ClearDialog'
 import { SaveButton } from './LibraryDrawer/SaveButton'
@@ -26,19 +27,12 @@ export default function App() {
   const error = usePaletteSession((s) => s.error)
   const setError = usePaletteSession((s) => s.setError)
 
-  // Derive supported flag IDs for the current version.
-  // When no version is selected, all flags are eligible (show everything).
-  // Pitfall 2 mitigation: a flag retained in setFlags from a previous version
-  // is excluded here if the new version doesn't support it.
-  const supportedIds = selectedVersionId
-    ? (VERSION_DEFINITIONS.find((v) => v.id === selectedVersionId)?.supportedFlagIds ?? [])
-    : FLAG_DEFINITIONS.map((f) => f.id)
-
-  // Build ordered flags array: FLAG_DEFINITIONS canonical order, filtered by
-  // (a) flag is actively set and (b) current version supports it.
-  const flags = FLAG_DEFINITIONS
-    .filter((def) => supportedIds.includes(def.id) && setFlags[def.id] === true)
-    .map((def) => ({ flagId: def.id, value: flagValues[def.id] }))
+  // Version-aware resolution: a flag the selected model can't use is left out of
+  // the prompt and reported as a warning instead (V9 reference, "warn and leave out").
+  // Flags come back in FLAG_DEFINITIONS canonical (prompt) order.
+  const flagState = { versionId: selectedVersionId, flagValues, setFlags }
+  const { flags } = resolveFlags(flagState)
+  const hints = getPromptHints({ ...flagState, intent, chips })
 
   // Derive preview inline to avoid referential instability in selectors (RESEARCH.md Open Question 1)
   const preview = serialize({
@@ -103,6 +97,7 @@ export default function App() {
           <LibraryDrawer />
         </div>
         <LivePreview preview={preview} />
+        <PromptHints hints={hints} />
         <CopyButton text={preview} />
         <SaveButton />
       </div>

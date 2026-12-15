@@ -20,12 +20,34 @@ export function getFlagsForVersion(versionId: string | null): FlagDefinition[] {
  * Serialize a single flag value to its MJ syntax fragment (e.g. '--stylize 250').
  * Returns null if the flag id is unknown or the value is null/undefined/empty string.
  * Note: value=0 is valid and serializes (D-06: no silent auto-omit by value).
+ *
+ * - toggle flags emit their parameter alone when value is true (e.g. '--thinking').
+ * - choice flags emit the selected option's fragment (e.g. '--tile x').
+ * - versionId picks a per-version spelling where one exists (raw → '--style raw' on V7).
+ *
+ * This does NOT check version compatibility; see resolveFlags() in compat.ts.
  */
-export function serializeFlag(flagId: string, value: unknown): string | null {
+export function serializeFlag(
+  flagId: string,
+  value: unknown,
+  versionId: string | null = null,
+): string | null {
   const def = FLAG_DEFINITIONS.find((f) => f.id === flagId)
   if (!def) return null
   if (value === null || value === undefined || value === '') return null
-  return `${def.paramName} ${String(value)}`
+
+  const param = (versionId && def.paramByVersion?.[versionId]) || def.paramName
+
+  switch (def.control.type) {
+    case 'toggle':
+      return value === true ? param : null
+    case 'choice': {
+      const option = def.control.options.find((o) => o.value === value)
+      return option ? option.fragment : null
+    }
+    default:
+      return `${param} ${String(value)}`
+  }
 }
 
 /**

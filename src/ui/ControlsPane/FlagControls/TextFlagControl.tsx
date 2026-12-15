@@ -68,7 +68,7 @@ export function TextFlagControl({
             size="icon"
             variant="ghost"
             className="min-w-[44px] min-h-[44px] size-auto p-1 rounded-sm"
-            aria-label="Clear exclusions"
+            aria-label={def.id === 'no' ? 'Clear exclusions' : `Clear ${def.label}`}
             onClick={onClear}
           >
             ✕

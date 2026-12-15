@@ -32,6 +32,8 @@ export function VersionSelect() {
         )}
       </div>
       <Select
+        // items lets the trigger show the label ("V9 (Latest)") instead of the raw id.
+        items={VERSION_DEFINITIONS.map((v) => ({ value: v.id, label: v.label }))}
         value={selectedVersionId ?? undefined}
         onValueChange={(value) => setVersion(value ?? null)}
       >

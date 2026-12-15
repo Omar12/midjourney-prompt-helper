@@ -1,6 +1,7 @@
 import { sanitize } from './sanitize'
 import type { PromptDraft } from './model'
 import { serializeFlag, getVersionParameter } from '../flags/helpers'
+import { FLAG_DEFINITIONS } from '../flags/definitions'
 
 /**
  * Deterministic serializer: same PromptDraft → same string (D-04).
@@ -12,8 +13,10 @@ import { serializeFlag, getVersionParameter } from '../flags/helpers'
  * - D-03: intent is one opaque block — NOT split on the user's own commas
  * - D-04: pure function with no side effects; no Date.now(), no Math.random()
  *
- * Flags are appended at the tail in Phase 2. The flags array is always empty
- * in Phase 1 and is skipped here intentionally.
+ * Flags are appended at the tail in the order given (callers pass them in
+ * FLAG_DEFINITIONS order, already filtered by resolveFlags), and the model
+ * flag (--v / --niji, then --sd/--hd) comes last, per the V9 reference.
+ * This function does not check version compatibility.
  */
 export function serialize(draft: PromptDraft): string {
   const parts: string[] = []
@@ -29,18 +32,25 @@ export function serialize(draft: PromptDraft): string {
     if (labelSanitized) parts.push(labelSanitized)
   }
 
-  // Phase 2: build flag tail (version first, then flags in array order)
+  // Flag tail: flags in array order, then the model flag last
+  // (version parameter, followed by afterVersion flags such as --hd).
+  const versionId = draft.selectedVersionId
   const flagParts: string[] = []
+  const modelParts: string[] = []
 
-  if (draft.selectedVersionId !== null) {
-    const param = getVersionParameter(draft.selectedVersionId)
-    if (param) flagParts.push(param)
+  if (versionId !== null) {
+    const param = getVersionParameter(versionId)
+    if (param) modelParts.push(param)
   }
 
   for (const { flagId, value } of draft.flags) {
-    const fragment = serializeFlag(flagId, value)
-    if (fragment) flagParts.push(fragment)
+    const fragment = serializeFlag(flagId, value, versionId)
+    if (!fragment) continue
+    const def = FLAG_DEFINITIONS.find((f) => f.id === flagId)
+    if (def?.afterVersion) modelParts.push(fragment)
+    else flagParts.push(fragment)
   }
+  flagParts.push(...modelParts)
 
   // D-02: join descriptors with ", "; append flag tail separated by space
   const descriptors = parts.join(', ')

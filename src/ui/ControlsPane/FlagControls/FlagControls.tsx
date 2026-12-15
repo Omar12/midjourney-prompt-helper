@@ -6,6 +6,8 @@ import { ARControl } from './ARControl'
 import { SliderFlagControl } from './SliderFlagControl'
 import { NumberFlagControl } from './NumberFlagControl'
 import { TextFlagControl } from './TextFlagControl'
+import { ToggleFlagControl } from './ToggleFlagControl'
+import { ChoiceFlagControl } from './ChoiceFlagControl'
 
 // Separate per-field selectors — avoids React 19 referential-instability infinite loop
 // (object selector creates a new reference on every call; see Plan 03 deviation notes).
@@ -31,14 +33,14 @@ export function FlagControls() {
             return <ARControl key={def.id} />
           case 'slider': {
             type SliderDef = Omit<FlagDefinition, 'control'> & {
-              control: { type: 'slider'; min: number; max: number; step: number }
+              control: { type: 'slider'; min: number; max: number; step: number; defaultValue?: number }
             }
             const sliderDef = def as SliderDef
             return (
               <SliderFlagControl
                 key={def.id}
                 def={sliderDef}
-                value={(flagValues[def.id] as number) ?? sliderDef.control.min}
+                value={(flagValues[def.id] as number) ?? sliderDef.control.defaultValue ?? sliderDef.control.min}
                 isSet={setFlags[def.id] ?? false}
                 onChange={(v) => setFlag(def.id, v)}
                 onClear={() => unsetFlag(def.id)}
@@ -77,6 +79,36 @@ export function FlagControls() {
                   if (v) setFlag(def.id, v)
                   else unsetFlag(def.id)
                 }}
+                onClear={() => unsetFlag(def.id)}
+              />
+            )
+          }
+          case 'toggle': {
+            type ToggleDef = Omit<FlagDefinition, 'control'> & {
+              control: { type: 'toggle'; description?: string }
+            }
+            return (
+              <ToggleFlagControl
+                key={def.id}
+                def={def as ToggleDef}
+                isSet={setFlags[def.id] ?? false}
+                onEnable={() => setFlag(def.id, true)}
+                onClear={() => unsetFlag(def.id)}
+              />
+            )
+          }
+          case 'choice': {
+            type ChoiceDef = Omit<FlagDefinition, 'control'> & {
+              control: Extract<FlagDefinition['control'], { type: 'choice' }>
+            }
+            return (
+              <ChoiceFlagControl
+                key={def.id}
+                def={def as ChoiceDef}
+                versionId={selectedVersionId}
+                value={(flagValues[def.id] as string) ?? null}
+                isSet={setFlags[def.id] ?? false}
+                onChange={(v) => setFlag(def.id, v)}
                 onClear={() => unsetFlag(def.id)}
               />
             )

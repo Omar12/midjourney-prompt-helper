@@ -3,34 +3,41 @@ import { getFlagsForVersion, serializeFlag, getVersionParameter, validateAspectR
 import { FLAG_DEFINITIONS } from './definitions'
 
 describe('getFlagsForVersion', () => {
-  const allFlagIds = ['ar', 'stylize', 'chaos', 'seed', 'no']
+  const ids = (versionId: string | null) => getFlagsForVersion(versionId).map((f) => f.id)
 
-  test('null versionId returns all 5 flags', () => {
-    const result = getFlagsForVersion(null)
-    expect(result).toHaveLength(5)
-    expect(result.map((f) => f.id)).toEqual(allFlagIds)
+  test('null versionId returns all flags', () => {
+    expect(getFlagsForVersion(null)).toEqual(FLAG_DEFINITIONS)
   })
 
-  test('known version id v7 returns all 5 flags (all support V7)', () => {
-    const result = getFlagsForVersion('v7')
-    expect(result).toHaveLength(5)
-    expect(result.map((f) => f.id)).toEqual(allFlagIds)
+  test('v9 has thinking and sd/hd but not oref/ow', () => {
+    const v9 = ids('v9')
+    expect(v9).toContain('thinking')
+    expect(v9).toContain('quality')
+    expect(v9).not.toContain('oref')
+    expect(v9).not.toContain('ow')
   })
 
-  test('known version id v8.1 returns all 5 flags', () => {
-    const result = getFlagsForVersion('v8.1')
-    expect(result).toHaveLength(5)
+  test('v8.2 has sd/hd but not thinking or oref', () => {
+    const v82 = ids('v8.2')
+    expect(v82).toContain('quality')
+    expect(v82).not.toContain('thinking')
+    expect(v82).not.toContain('oref')
   })
 
-  test('known version id niji7 returns all 5 flags', () => {
-    const result = getFlagsForVersion('niji7')
-    expect(result).toHaveLength(5)
+  test('v7 has oref/ow but not thinking or sd/hd', () => {
+    const v7 = ids('v7')
+    expect(v7).toContain('oref')
+    expect(v7).toContain('ow')
+    expect(v7).not.toContain('thinking')
+    expect(v7).not.toContain('quality')
+  })
+
+  test('niji7 has the common flags only', () => {
+    expect(ids('niji7')).toEqual(['ar', 'stylize', 'chaos', 'raw', 'tile', 'weird', 'no', 'sref', 'sw', 'p', 'seed'])
   })
 
   test('unknown version id returns all flags (fallback behavior)', () => {
-    const result = getFlagsForVersion('UNKNOWN')
-    expect(result).toHaveLength(5)
-    expect(result).toEqual(FLAG_DEFINITIONS)
+    expect(getFlagsForVersion('UNKNOWN')).toEqual(FLAG_DEFINITIONS)
   })
 
   test('returns FlagDefinition objects (not just ids)', () => {
@@ -55,6 +62,29 @@ describe('serializeFlag', () => {
 
   test.each(goldenCases)('$desc', ({ flagId, value, expected }) => {
     expect(serializeFlag(flagId, value)).toBe(expected)
+  })
+
+  test('toggle emits bare parameter when true', () => {
+    expect(serializeFlag('thinking', true)).toBe('--thinking')
+    expect(serializeFlag('thinking', false)).toBeNull()
+  })
+
+  test('raw uses --raw on V9/V8.2/Niji 7 and --style raw on V7 and older', () => {
+    expect(serializeFlag('raw', true, 'v9')).toBe('--raw')
+    expect(serializeFlag('raw', true, 'v8.2')).toBe('--raw')
+    expect(serializeFlag('raw', true, 'niji7')).toBe('--raw')
+    expect(serializeFlag('raw', true, 'v7')).toBe('--style raw')
+    expect(serializeFlag('raw', true, 'v6.1')).toBe('--style raw')
+    expect(serializeFlag('raw', true, null)).toBe('--raw')
+  })
+
+  test('choice emits the option fragment', () => {
+    expect(serializeFlag('tile', 'both')).toBe('--tile')
+    expect(serializeFlag('tile', 'x')).toBe('--tile x')
+    expect(serializeFlag('tile', 'y')).toBe('--tile y')
+    expect(serializeFlag('quality', 'hd')).toBe('--hd')
+    expect(serializeFlag('quality', 'sd')).toBe('--sd')
+    expect(serializeFlag('tile', 'diagonal')).toBeNull()
   })
 
   test('returns null for null value', () => {
@@ -84,7 +114,8 @@ describe('getVersionParameter', () => {
     { desc: 'niji7 returns --niji 7', versionId: 'niji7', expected: '--niji 7' },
     { desc: 'niji6 returns --niji 6', versionId: 'niji6', expected: '--niji 6' },
     { desc: 'v6.1 returns --v 6.1', versionId: 'v6.1', expected: '--v 6.1' },
-    { desc: 'v8.1 returns --v 8.1', versionId: 'v8.1', expected: '--v 8.1' },
+    { desc: 'v9 returns --v 9', versionId: 'v9', expected: '--v 9' },
+    { desc: 'v8.2 returns --v 8.2', versionId: 'v8.2', expected: '--v 8.2' },
   ]
 
   test.each(goldenCases)('$desc', ({ versionId, expected }) => {

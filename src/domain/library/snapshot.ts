@@ -1,5 +1,6 @@
 import type { LibraryEntry } from '@/domain/library/schema'
 import type { BuildSessionState } from '@/state/buildSession'
+import { migrateVersionId } from '@/domain/flags/versions'
 
 /**
  * Snapshot: live buildSession state → storable LibraryEntry.
@@ -42,7 +43,8 @@ export function entryToSession(
   return {
     intent: entry.intent,
     chips: entry.chips,
-    selectedVersionId: entry.selectedVersionId,
+    // Saved prompts may name a retired version (e.g. v8.1); map it to its successor.
+    selectedVersionId: migrateVersionId(entry.selectedVersionId),
     flagValues,
     setFlags,
   }

@@ -92,18 +92,18 @@ describe('VersionDefinitionSchema', () => {
 })
 
 describe('FLAG_DEFINITIONS', () => {
-  test('contains exactly 5 entries', () => {
-    expect(FLAG_DEFINITIONS).toHaveLength(5)
+  test('contains exactly 15 entries', () => {
+    expect(FLAG_DEFINITIONS).toHaveLength(15)
   })
 
-  test('ids are in canonical order: ar, stylize, chaos, seed, no', () => {
-    expect(FLAG_DEFINITIONS.map((f) => f.id)).toEqual([
-      'ar',
-      'stylize',
-      'chaos',
-      'seed',
-      'no',
-    ])
+  test('ids are in canonical (prompt) order from the V9 reference', () => {
+    expect(FLAG_DEFINITIONS.map((f) => f.id)).toEqual(['ar', 'stylize', 'chaos', 'raw', 'tile', 'weird', 'no', 'sref', 'sw', 'oref', 'ow', 'p', 'seed', 'thinking', 'quality'])
+  })
+
+  test('every definition parses against FlagDefinitionSchema', () => {
+    for (const def of FLAG_DEFINITIONS) {
+      expect(() => FlagDefinitionSchema.parse(def)).not.toThrow()
+    }
   })
 
   test('stylize control is a slider with min=0, max=1000, step=1', () => {
@@ -150,21 +150,52 @@ describe('FLAG_DEFINITIONS', () => {
     }
   })
 
-  test('every flag is available on all 5 versions', () => {
-    const allVersionIds = ['v8.1', 'v7', 'v6.1', 'niji7', 'niji6']
-    for (const def of FLAG_DEFINITIONS) {
+  test('original five flags are available on every version', () => {
+    const allVersionIds = ['v9', 'v8.2', 'v7', 'v6.1', 'niji7', 'niji6']
+    for (const id of ['ar', 'stylize', 'chaos', 'seed', 'no']) {
+      const def = FLAG_DEFINITIONS.find((f) => f.id === id)!
       expect(def.availableOn).toEqual(allVersionIds)
     }
+  })
+
+  test('compatibility matrix: version-specific flags', () => {
+    const on = (id: string) => FLAG_DEFINITIONS.find((f) => f.id === id)!.availableOn
+    expect(on('thinking')).toEqual(['v9'])
+    expect(on('quality')).toEqual(['v9', 'v8.2'])
+    expect(on('oref')).toEqual(['v7'])
+    expect(on('ow')).toEqual(['v7'])
+  })
+
+  test('tile x/y options are V9 only; plain tile is everywhere', () => {
+    const tile = FLAG_DEFINITIONS.find((f) => f.id === 'tile')!
+    if (tile.control.type !== 'choice') throw new Error('tile must be a choice')
+    const byValue = Object.fromEntries(tile.control.options.map((o) => [o.value, o]))
+    expect(byValue.both.availableOn).toBeUndefined()
+    expect(byValue.x.availableOn).toEqual(['v9'])
+    expect(byValue.y.availableOn).toEqual(['v9'])
   })
 })
 
 describe('VERSION_DEFINITIONS', () => {
-  test('contains exactly 5 entries', () => {
-    expect(VERSION_DEFINITIONS).toHaveLength(5)
+  test('contains exactly 6 entries', () => {
+    expect(VERSION_DEFINITIONS).toHaveLength(6)
   })
 
-  test('first entry id is v8.1 (latest first)', () => {
-    expect(VERSION_DEFINITIONS[0].id).toBe('v8.1')
+  test('first entry id is v9 (latest first)', () => {
+    expect(VERSION_DEFINITIONS[0].id).toBe('v9')
+    expect(VERSION_DEFINITIONS[0].parameter).toBe('--v 9')
+  })
+
+  test('v8.2 replaces v8.1', () => {
+    expect(VERSION_DEFINITIONS.find((v) => v.id === 'v8.2')?.parameter).toBe('--v 8.2')
+    expect(VERSION_DEFINITIONS.find((v) => v.id === 'v8.1')).toBeUndefined()
+  })
+
+  test('supportedFlagIds matches each flag availableOn', () => {
+    for (const v of VERSION_DEFINITIONS) {
+      const expected = FLAG_DEFINITIONS.filter((f) => f.availableOn.includes(v.id)).map((f) => f.id)
+      expect(v.supportedFlagIds).toEqual(expected)
+    }
   })
 
   test('niji7 has correct parameter --niji 7', () => {
